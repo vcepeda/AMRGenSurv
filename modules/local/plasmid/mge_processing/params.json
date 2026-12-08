@@ -1,0 +1,22 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema",
+    "$id": "https://raw.githubusercontent.com/bactopia/bactopia/master/modules/local/plasmid/mge_processing/params.json",
+    "title": "MGE_PROCESSING Module",
+    "description": "Reshapes MobileElementFinder's per-plasmid CSV into the TSV integrate_amr_mge expects",
+    "type": "object",
+    "definitions": {
+        "mge_processing_parameters": {
+            "title": "MGE_PROCESSING Parameters",
+            "type": "object",
+            "description": "",
+            "default": "",
+            "fa_icon": "fas fa-exclamation-circle",
+            "properties": {}
+        }
+    },
+    "allOf": [
+        {
+            "$ref": "#/definitions/mge_processing_parameters"
+        }
+    ]
+}

@@ -1,0 +1,41 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema",
+    "$id": "https://raw.githubusercontent.com/bactopia/bactopia/master/modules/local/plasmid/integrate_amr_mge/params.json",
+    "title": "INTEGRATE_AMR_MGE Module",
+    "description": "Combines AMR gene, MGE, and mobility calls for one plasmid into one table, then picks a primary MGE per AMR hit",
+    "type": "object",
+    "definitions": {
+        "integrate_amr_mge_parameters": {
+            "title": "INTEGRATE_AMR_MGE Parameters",
+            "type": "object",
+            "description": "",
+            "default": "",
+            "fa_icon": "fas fa-exclamation-circle",
+            "properties": {
+                "max_distance": {
+                    "type": "integer",
+                    "default": 52500,
+                    "description": "Maximum bp between an AMR gene and an MGE to still call them associated",
+                    "fa_icon": "fas fa-expand-arrows-alt"
+                },
+                "mge_types": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Comma-separated mge_type values to keep for the primary MGE pick, empty keeps all",
+                    "fa_icon": "fas fa-expand-arrows-alt"
+                },
+                "gtdb_species_tsv": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Merged gtdbtk *.summary.tsv used to label each sample's species in the output table",
+                    "fa_icon": "fas fa-expand-arrows-alt"
+                }
+            }
+        }
+    },
+    "allOf": [
+        {
+            "$ref": "#/definitions/integrate_amr_mge_parameters"
+        }
+    ]
+}
