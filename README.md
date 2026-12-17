@@ -1,12 +1,13 @@
 # AMRGenSurv
 
-A fork of [Bactopia](https://bactopia.github.io/) 3.2.0, adapted for the
-GenSurv+ AMR surveillance cohort. Bactopia itself is unmodified in shape —
-this is still a real Bactopia installation, runnable with `--wf <any stock
-tool>` — but six tools are added or overridden so that species typing,
-MLST, cgMLST, plasmid/MGE analysis, and ST-grouped core-SNP phylogeny all
-run inside one Nextflow invocation (`-profile singularity`), instead of as
-separate manual stages combined by hand afterwards.
+An integrated pipeline for genomic AMR surveillance, built on a pinned
+[Bactopia](https://bactopia.github.io/) 3.2.0 installation for the GenSurv+
+cohort. Bactopia itself is unmodified in shape — this is still a real
+Bactopia installation, runnable with `--wf <any stock tool>` — but six tools
+are added or overridden so that species typing, MLST, cgMLST, plasmid/MGE
+analysis, and ST-grouped core-SNP phylogeny all run inside one Nextflow
+invocation (`-profile singularity`), instead of as separate manual stages
+combined by hand afterwards.
 
 For the full design rationale, phase-by-phase build history, and every bug
 found along the way, see [`../runs/PIPELINE_DESIGN.md`](../runs/PIPELINE_DESIGN.md).
@@ -17,7 +18,7 @@ study, see [`../runs/TOOLS_TUTORIAL.md`](../runs/TOOLS_TUTORIAL.md).
 
 Always launch through the wrapper script, not `nextflow run main.nf`
 directly or the conda-installed `bactopia` command — it points at this
-fork's own pinned Nextflow version, fixes `PATH` for the plasmid tool's
+pipeline's own pinned Nextflow version, fixes `PATH` for the plasmid tool's
 conda-based process, and runs the preflight checks below:
 
 ```bash
@@ -60,5 +61,5 @@ section 5.
 Tracked in `../runs/PIPELINE_DESIGN.md` section 16 — e.g. MobileElementFinder
 still screens per-plasmid rather than genome-wide, and the stock Bactopia
 main assembly workflow (reads → assembly → Prokka → QC) has not itself been
-exercised by this fork's testing, only the bactopia-tools layer on top of
+exercised by this pipeline's testing, only the bactopia-tools layer on top of
 already-assembled samples.

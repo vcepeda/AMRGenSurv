@@ -17,17 +17,28 @@ include { load_gtdb_species } from '../../../lib/nf/gtdb_species'
 options = initOptions(params.containsKey("options") ? params.options : [:], 'chewbbaca')
 options.args = "${params.chewbbaca_opts}".trim()
 
-// GTDB species -> schema directory, relative to params.chewbbaca_schemas
-// (runs/run_chewbbaca.sh SCHEMA). Only 3 schemas actually exist on this
-// machine today (see that script's header comment) -- most importantly,
-// Klebsiella pneumoniae (233 samples, the largest group) has NO schema yet
-// and is not listed here; it stays skipped, not silently run against the
-// wrong one, until someone downloads it.
+// GTDB species -> schema directory. A plain relative value is resolved under
+// params.chewbbaca_schemas (chewie-NS downloads, runs/run_chewbbaca.sh SCHEMA:
+// E. coli, K. oxytoca/michiganensis, A. baumannii). An absolute value points
+// into runs/cgmlst_schemas instead -- external (PrepExternalSchema) schemas
+// that were prepared and AlleleCall'd once manually outside this pipeline
+// (runs/run_cgmlst_allelecall.sh, 2026-08-27; see runs/cgmlst_results) but
+// never wired in here until now. K. pneumoniae and K. variicola share the
+// K. pneumoniae species complex scheme -- both logged 2358 loci in
+// runs/cgmlst_results/*/logging_info.txt, confirming the same scheme was used
+// for both.
+CGMLST_SCHEMAS = "/mnt/storage/ahcepev1/Bactopia-runs/runs/cgmlst_schemas"
 SCHEMA = [
     "Escherichia coli"        : "Escherichia_coli/Escherichia_coli_wgMLST",
     "Klebsiella oxytoca"      : "Klebsiella_oxytoca/Klebsiella_oxytoca_cgMLST",
     "Klebsiella michiganensis": "Klebsiella_oxytoca/Klebsiella_oxytoca_cgMLST",
     "Acinetobacter baumannii" : "Acinetobacter_baumannii/Acinetobacter_baumannii_cgMLST",
+    "Klebsiella pneumoniae"   : "${CGMLST_SCHEMAS}/Klebsiella_pneumoniae",
+    "Klebsiella variicola"    : "${CGMLST_SCHEMAS}/Klebsiella_pneumoniae",
+    "Enterobacter hormaechei" : "${CGMLST_SCHEMAS}/Enterobacter_hormaechei",
+    "Pseudomonas aeruginosa"  : "${CGMLST_SCHEMAS}/Pseudomonas_aeruginosa",
+    "Citrobacter freundii"    : "${CGMLST_SCHEMAS}/Citrobacter_freundii",
+    "Proteus mirabilis"       : "${CGMLST_SCHEMAS}/Proteus_mirabilis",
 ]
 
 include { CHEWBBACA_ALLELECALL } from '../../../modules/nf-core/chewbbaca/allelecall/main' addParams( options: options )
@@ -57,7 +68,8 @@ workflow CHEWBBACA {
         .groupTuple()
         .map { species, fna_list ->
             tag = species.replaceAll(' ', '_')
-            schema_dir = file("${params.chewbbaca_schemas}/${SCHEMA[species]}")
+            schema_path = SCHEMA[species]
+            schema_dir  = schema_path.startsWith('/') ? file(schema_path) : file("${params.chewbbaca_schemas}/${schema_path}")
             tuple([id: tag, gtdb_species: species, n_genomes: fna_list.flatten().size()], fna_list.flatten(), schema_dir)
         }
 
